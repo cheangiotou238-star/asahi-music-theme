@@ -28,6 +28,21 @@
 		location.replace(u.toString());
 	}
 })();
+(function () {
+	// Switching back to Japanese navigates to the clean URL, so clear the
+	// stored language to prevent the redirect above from overriding it.
+	document.addEventListener('DOMContentLoaded', function () {
+		var K = 'asahi-lang';
+		var links = document.querySelectorAll('a[data-lang="ja"]');
+		Array.prototype.forEach.call(links, function (link) {
+			link.addEventListener('click', function () {
+				try {
+					localStorage.removeItem(K);
+				} catch (e) {}
+			});
+		});
+	});
+})();
 </script>
 </head>
 <body <?php body_class(); ?>>
@@ -51,7 +66,7 @@ $asahi_songs_url = get_post_type_archive_link( 'song' );
 					</button>
 					<ul class="lang-select__menu" id="lang-select-menu" hidden>
 						<?php foreach ( $asahi_lang_lbl as $code => $name ) : ?>
-							<li><a href="?lang=<?php echo esc_attr( $code ); ?>" data-lang="<?php echo esc_attr( $code ); ?>" <?php echo ( $code === $asahi_lang ) ? 'aria-current="true"' : ''; ?>><?php echo esc_html( $name ); ?></a></li>
+							<li><a href="<?php echo esc_url( asahi_lang_url( $code ) ); ?>" data-lang="<?php echo esc_attr( $code ); ?>" <?php echo ( $code === $asahi_lang ) ? 'aria-current="true"' : ''; ?>><?php echo esc_html( $name ); ?></a></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
@@ -60,7 +75,7 @@ $asahi_songs_url = get_post_type_archive_link( 'song' );
 					<span class="lang-quick__label"><?php echo esc_html( asahi_t( 'lang_support_label' ) ); ?></span>
 					<span class="lang-quick__links">
 						<?php foreach ( $asahi_lang_lbl as $code => $name ) : ?>
-							<a href="?lang=<?php echo esc_attr( $code ); ?>" data-lang="<?php echo esc_attr( $code ); ?>" class="<?php echo ( $code === $asahi_lang ) ? 'is-active' : ''; ?>"><?php echo esc_html( $name ); ?></a>
+							<a href="<?php echo esc_url( asahi_lang_url( $code ) ); ?>" data-lang="<?php echo esc_attr( $code ); ?>" class="<?php echo ( $code === $asahi_lang ) ? 'is-active' : ''; ?>"><?php echo esc_html( $name ); ?></a>
 						<?php endforeach; ?>
 					</span>
 				</div>

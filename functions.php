@@ -33,6 +33,47 @@ function asahi_lang_labels() {
 	);
 }
 
+function asahi_clean_current_url() {
+	$scheme = is_ssl() ? 'https' : 'http';
+	$host   = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+	$uri    = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+
+	return remove_query_arg( 'lang', $scheme . '://' . $host . $uri );
+}
+
+function asahi_lang_url( $lang = 'ja' ) {
+	$url = asahi_clean_current_url();
+	if ( 'ja' === $lang ) {
+		return $url;
+	}
+	return add_query_arg( 'lang', $lang, $url );
+}
+
+function asahi_has_translation( $post_id, $lang ) {
+	if ( 'ja' === $lang ) {
+		return true;
+	}
+	foreach ( array( 'title', 'story', 'notes' ) as $field ) {
+		if ( '' !== get_post_meta( $post_id, '_asahi_' . $lang . '_' . $field, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function asahi_redirect_default_lang() {
+	if ( ! isset( $_GET['lang'] ) ) {
+		return;
+	}
+	$lang = sanitize_key( wp_unslash( $_GET['lang'] ) );
+	if ( 'ja' !== $lang ) {
+		return;
+	}
+	wp_safe_redirect( remove_query_arg( 'lang' ), 301 );
+	exit;
+}
+add_action( 'template_redirect', 'asahi_redirect_default_lang' );
+
 function asahi_get_dictionary() {
 	return array(
 		'ja' => array(
@@ -166,28 +207,60 @@ function asahi_filter_html_lang( $output ) {
 }
 add_filter( 'language_attributes', 'asahi_filter_html_lang' );
 
+/* -------------------------------------------------------------------------
+ * SEO: canonical + hreflang for multilingual URLs
+ * ---------------------------------------------------------------------- */
+remove_action( 'wp_head', 'rel_canonical' );
+
+function asahi_output_canonical() {
+	$lang      = asahi_get_lang();
+	$clean_url = asahi_clean_current_url();
+
+	if ( 'ja' === $lang ) {
+		$canonical = $clean_url;
+	} elseif ( is_singular( 'song' ) ) {
+		$post_id = get_queried_object_id();
+		if ( $post_id && asahi_has_translation( $post_id, $lang ) ) {
+			$canonical = add_query_arg( 'lang', $lang, $clean_url );
+		} else {
+			$canonical = $clean_url;
+		}
+	} else {
+		// Home, /songs/ archive and other non-singular pages: consolidate
+		// every language variant onto the clean primary URL.
+		$canonical = $clean_url;
+	}
+
+	echo '<link rel="canonical" href="' . esc_url( $canonical ) . '">' . "\n";
+}
+add_action( 'wp_head', 'asahi_output_canonical', 5 );
+
 function asahi_output_hreflang() {
 	$hreflang_map = array(
-		'ja' => 'ja',
 		'zh' => 'zh-Hant',
 		'en' => 'en',
 		'pt' => 'pt',
 	);
 
-	$scheme = is_ssl() ? 'https' : 'http';
-	$host   = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
-	$uri    = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	$base   = remove_query_arg( 'lang', $scheme . '://' . $host . $uri );
+	$clean_url = asahi_clean_current_url();
 
-	foreach ( $hreflang_map as $code => $hreflang ) {
-		$url = add_query_arg( 'lang', $code, $base );
-		echo '<link rel="alternate" hreflang="' . esc_attr( $hreflang ) . '" href="' . esc_url( $url ) . '">' . "\n";
+	// Japanese + x-default always resolve to the clean, lang-less URL.
+	echo '<link rel="alternate" hreflang="ja" href="' . esc_url( $clean_url ) . '">' . "\n";
+	echo '<link rel="alternate" hreflang="x-default" href="' . esc_url( $clean_url ) . '">' . "\n";
+
+	// Only expose translated single-song variants. Untranslated pages fall
+	// back to the Japanese content and must not be fed to Google as alternates.
+	if ( is_singular( 'song' ) ) {
+		$post_id = get_queried_object_id();
+		foreach ( $hreflang_map as $code => $hreflang ) {
+			if ( $post_id && asahi_has_translation( $post_id, $code ) ) {
+				$url = add_query_arg( 'lang', $code, $clean_url );
+				echo '<link rel="alternate" hreflang="' . esc_attr( $hreflang ) . '" href="' . esc_url( $url ) . '">' . "\n";
+			}
+		}
 	}
-
-	$default_url = add_query_arg( 'lang', 'ja', $base );
-	echo '<link rel="alternate" hreflang="x-default" href="' . esc_url( $default_url ) . '">' . "\n";
 }
-add_action( 'wp_head', 'asahi_output_hreflang' );
+add_action( 'wp_head', 'asahi_output_hreflang', 10 );
 
 /* -------------------------------------------------------------------------
  * Theme setup
