@@ -113,6 +113,27 @@ get_header();
 			<p><?php echo esc_html( asahi_t( 'no_songs' ) ); ?></p>
 		<?php endif; ?>
 	</section>
+
+	<section class="crosslink-lab" aria-labelledby="crosslink-lab-title">
+		<div class="crosslink-lab__inner">
+			<header class="crosslink-lab__head">
+				<p class="crosslink-lab__eyebrow">SPOTIFY 80/20</p>
+				<h2 class="crosslink-lab__title" id="crosslink-lab-title"><?php echo esc_html( asahi_t( 'lab_heading' ) ); ?></h2>
+				<p class="crosslink-lab__sub"><?php echo esc_html( asahi_t( 'lab_sub' ) ); ?></p>
+			</header>
+
+			<div class="crosslink-lab__grid">
+				<div class="crosslink-lab__actions">
+					<a class="crosslink-lab__btn crosslink-lab__btn--blog" href="https://shiratoriasahi.com" target="_blank" rel="noopener noreferrer">📊 Streaming Data &amp; Acoustic Blog <span class="crosslink-lab__arrow" aria-hidden="true">↗</span></a>
+					<a class="crosslink-lab__btn crosslink-lab__btn--x" href="https://x.com/JPopMetrics" target="_blank" rel="noopener noreferrer">X (@JPopMetrics) <span class="crosslink-lab__arrow" aria-hidden="true">↗</span></a>
+				</div>
+
+				<div class="crosslink-lab__player">
+					<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5NTYMw0E3vs5pAqzSuJ8Ra?utm_source=generator&amp;theme=0" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify 80/20 curated playlist"></iframe>
+				</div>
+			</div>
+		</div>
+	</section>
 </main>
 
 <?php

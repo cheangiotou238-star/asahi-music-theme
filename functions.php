@@ -97,6 +97,8 @@ function asahi_get_dictionary() {
 			'footer_rights'      => '全著作権所有。',
 			'audio_unsupported'  => 'お使いのブラウザは音声再生に対応していません。',
 			'skip_to_content'    => '本文へスキップ',
+			'lab_heading'        => 'オムニチャネル・クロスリンク',
+			'lab_sub'            => 'データキュレーション・プレイリスト & 音響実験室 — Spotify 80/20',
 		),
 		'zh' => array(
 			'lang_support_label' => '支援四種語言：',
@@ -119,6 +121,8 @@ function asahi_get_dictionary() {
 			'footer_rights'      => '保留所有權利。',
 			'audio_unsupported'  => '您的瀏覽器不支援音訊播放。',
 			'skip_to_content'    => '跳至主要內容',
+			'lab_heading'        => '全通路交叉連結',
+			'lab_sub'            => '數據策展歌單與聲學實驗室 — Spotify 80/20',
 		),
 		'en' => array(
 			'lang_support_label' => '4 languages:',
@@ -141,6 +145,8 @@ function asahi_get_dictionary() {
 			'footer_rights'      => 'All rights reserved.',
 			'audio_unsupported'  => 'Your browser does not support audio playback.',
 			'skip_to_content'    => 'Skip to content',
+			'lab_heading'        => 'OMNICHANNEL CROSS-LINK',
+			'lab_sub'            => 'Data-Curated Playlist & Acoustic Lab — Spotify 80/20',
 		),
 		'pt' => array(
 			'lang_support_label' => '4 idiomas:',
@@ -163,6 +169,8 @@ function asahi_get_dictionary() {
 			'footer_rights'      => 'Todos os direitos reservados.',
 			'audio_unsupported'  => 'Seu navegador não suporta reprodução de áudio.',
 			'skip_to_content'    => 'Pular para o conteúdo',
+			'lab_heading'        => 'CROSS-LINK OMNICHANNEL',
+			'lab_sub'            => 'Playlist com Curadoria de Dados & Laboratório Acústico — Spotify 80/20',
 		),
 	);
 }
